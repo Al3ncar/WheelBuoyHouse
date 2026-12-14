@@ -1,0 +1,264 @@
+.dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: visible;
+  color: inherit;
+
+  &::backdrop {
+    background: rgb(43 29 22 / 48%);
+    backdrop-filter: blur(2px);
+  }
+
+  &[open] {
+    animation: fade-in 0.2s var(--ease);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.panel {
+  position: relative;
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  animation: rise 0.28s var(--ease);
+
+  &__close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 22px 20px 0 24px;
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  &__sub {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 16px 24px 20px;
+    border-top: 1px solid var(--line);
+
+    &-main {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+  }
+}
+
+/* ---------- Configurações ---------- */
+.panel--settings {
+  display: flex;
+  flex-direction: column;
+  width: min(580px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+}
+
+.add {
+  padding: 18px 24px 4px;
+
+  &__row {
+    display: flex;
+    gap: 8px;
+
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      transition: border-color 0.18s;
+
+      &::placeholder {
+        color: #a39990;
+      }
+
+      &:hover {
+        border-color: #cfc8c1;
+      }
+
+      &:focus {
+        border-color: var(--brand-soft);
+      }
+
+      &[aria-invalid="true"] {
+        border-color: var(--danger);
+      }
+    }
+  }
+
+  &__error {
+    min-height: 1.4em;
+    margin-top: 6px;
+    color: var(--danger);
+    font-size: 0.85rem;
+  }
+}
+
+.people {
+  flex: 1;
+  min-height: 120px;
+  margin: 8px 0 0;
+  padding: 0 16px 12px 24px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0 2px 2px;
+    border-bottom: 1px solid var(--line);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &.is-new {
+      animation: flash 1.4s var(--ease);
+    }
+  }
+
+  &__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+}
+
+@keyframes flash {
+  from {
+    background: rgb(158 113 76 / 22%);
+  }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 36px 24px;
+  color: var(--muted);
+  text-align: center;
+
+  p {
+    margin-top: 6px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 0.9rem;
+  }
+}
+
+/* ---------- Resultado ---------- */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+
+  canvas {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.panel--result {
+  z-index: 2;
+  width: min(520px, calc(100vw - 32px));
+  padding: clamp(36px, 8vw, 56px) clamp(20px, 5vw, 40px) 28px;
+  text-align: center;
+}
+
+.result {
+  font-family: "DM Serif Display", serif;
+
+  &__caption {
+    color: var(--muted);
+    font-size: 20px;
+    animation: fade-in 0.4s 0.15s var(--ease) both;
+  }
+
+  &__name {
+      font-family: "DM Serif Display", serif;
+
+    margin: 10px 0 30px;
+    font-size: clamp(2.2rem, 9vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+    animation: reveal 0.7s 0.2s var(--ease) both;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(8px);
+  }
+}
+
+@media (max-width: 480px) {
+  .panel__foot-main {
+    width: 100%;
+
+    .btn {
+      flex: 1;
+    }
+  }
+
+  .add__row .btn {
+    padding: 0 14px;
+  }
+}

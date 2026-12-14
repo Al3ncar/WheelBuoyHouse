@@ -1,0 +1,287 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap");
+
+:root {
+  --bg: #f3f2f0;
+  --surface: #ffffff;
+  --ink: #2b1d16;
+  --muted: #6f625a;
+  --line: #e3dfda;
+  --brand: #573528;
+  --brand-hover: #442a20;
+  --brand-soft: #9e714c;
+  --danger: #a3362b;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 1px 2px rgb(43 29 22 / 6%);
+  --shadow-md: 0 12px 32px rgb(43 29 22 / 14%);
+  --focus: 0 0 0 3px rgb(158 113 76 / 45%);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  font-family:
+    Manrope,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg) url("../assets/fest-back.jpeg") center / cover no-repeat
+    fixed;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Header ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px clamp(16px, 4vw, 40px);
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+
+    img {
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--line);
+    }
+
+    h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    transform 0.12s var(--ease),
+    opacity 0.18s;
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    transform: translateY(1px) scale(0.99);
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  &--primary {
+    background: var(--brand);
+    color: #fff;
+
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      background: var(--brand-hover);
+    }
+  }
+
+  &--secondary {
+    background: var(--surface);
+    border-color: var(--line);
+
+    &:hover:not(:disabled) {
+      border-color: var(--brand-soft);
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--muted);
+
+    &:hover:not(:disabled) {
+      color: var(--ink);
+      background: rgb(43 29 22 / 6%);
+    }
+  }
+
+  &--lg {
+    min-width: 200px;
+    min-height: 52px;
+    font-size: 1.05rem;
+    border-radius: 12px;
+  }
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.18s var(--ease),
+    color 0.18s var(--ease);
+
+  &:hover:not(:disabled) {
+    background: rgb(43 29 22 / 7%);
+    color: var(--ink);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &--danger:hover:not(:disabled) {
+    background: rgb(163 54 43 / 10%);
+    color: var(--danger);
+  }
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgb(255 255 255 / 40%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Palco ---------- */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 8px 16px 32px;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+
+  &__status {
+    min-height: 1.5em;
+    color: var(--muted);
+    font-size: 0.95rem;
+    transition: color 0.2s;
+
+    &[data-state="busy"] {
+      color: var(--brand);
+      font-weight: 600;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .spinner {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* ---------- Legibilidade sobre a imagem de fundo ---------- */
+.header__actions .icon-btn {
+  background: rgb(255 255 255 / 92%);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+
+  &:hover:not(:disabled) {
+    background: #fff;
+  }
+}
+
+.controls {
+  padding: 16px 24px 20px;
+  background: rgb(255 255 255 / 92%);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(6px);
+
+  &__status {
+    color: var(--ink);
+  }
+}

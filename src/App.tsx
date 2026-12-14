@@ -1,97 +1,105 @@
-import { useEffect, useRef, useState } from "react";
-import SpinWheel from "ts-spin-wheel";
-import type { SpinWheelHandle } from "ts-spin-wheel";
+import { useCallback, useRef, useState } from "react";
 
-import { wheelData } from "./data/data";
-import { Modal } from "./components/modal";
-import Confetti from "react-confetti";
-import Aud from "./assets/audio.mp3";
-import IBoiaHouse from "./assets/logo_casa.jpg";
-import "./style.scss";
-// ... (mantenha os imports e o wheelData)
+import logo from "./assets/logo_casa.jpg";
+import { Header } from "./components/Header";
+import { ResultDialog } from "./components/ResultDialog";
+import { SettingsDialog } from "./components/SettingsDialog";
+import { Wheel } from "./components/wheel/Wheel";
+import type { WheelHandle } from "./components/wheel/Wheel";
+import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
+import { useSpin } from "./hooks/useSpin";
+import { useSpinAudio } from "./hooks/useSpinAudio";
+import { RaffleProvider } from "./state/RaffleProvider";
+import { MIN_PARTICIPANTS, useRaffle } from "./state/raffleContext";
+import "./styles/global.scss";
+import "./styles/wheel.scss";
+import "./styles/dialog.scss";
 
-const App = () => {
-  const [dataWheel, setDataWheel] = useState(wheelData);
-  const [party, setParty] = useState(false);
-  const wheelRef = useRef<SpinWheelHandle>(null);
-  const audioRef = useRef<any | null>(null);
+const RafflePage = () => {
+  const { participants, setParticipants, removeParticipant } = useRaffle();
+  const reducedMotion = usePrefersReducedMotion();
+  const [muted, setMuted] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [winner, setWinner] = useState<string | null>(null);
+  const wheelRef = useRef<WheelHandle>(null);
+  const audio = useSpinAudio(muted);
 
-  const [windowDimension, setWindowDimension] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
+  const { angleRef, isSpinning, spin } = useSpin({
+    count: participants.length,
+    reducedMotion,
+    onFrame: () => wheelRef.current?.redraw(),
+    onTick: () => wheelRef.current?.tick(),
+    onFinish: (index) => {
+      audio.stop();
+      setWinner(participants[index] ?? null);
+    },
   });
 
-  const triggerSpin = () => {
-    if (wheelRef.current) {
-      wheelRef.current.spin();
-      audioRef.current.play();
-      audioRef.current.currentTime = 4;
-    }
-  };
+  const startSpin = useCallback(() => {
+    if (spin()) audio.play(); // `spin` devolve false se já girando → sem áudio duplicado
+  }, [spin, audio]);
 
-  const detectSize = () => {
-    setWindowDimension({
-      width: window.innerWidth,
-      height: window.innerHeight,
-    });
-  };
-
-  useEffect(() => {
-    window.addEventListener("resize", detectSize);
-    return () => {
-      window.removeEventListener("resize", detectSize);
-    };
-  }, []);
-
-  const removePersonByLabel = (label: string, onClose: () => void) => {
-    setDataWheel((prev) => prev.filter((item) => item.label !== label));
-    onClose();
-  };
+  const canSpin = participants.length >= MIN_PARTICIPANTS;
 
   return (
-    <div className="wheel-container">
-      {party && (
-        <Confetti
-          width={windowDimension.width}
-          height={windowDimension.height}
-          recycle={false}
-          numberOfPieces={1000}
-          gravity={0.2}
+    <div className="app">
+      <Header
+        muted={muted}
+        onToggleMute={() => setMuted((m) => !m)}
+        onOpenSettings={() => setSettingsOpen(true)}
+        settingsDisabled={isSpinning}
+      />
+
+      <main className="stage">
+        <Wheel
+          ref={wheelRef}
+          names={participants}
+          angleRef={angleRef}
+          hub={
+            <button
+              type="button"
+              className={`hub-btn${isSpinning ? "__rotation" : ""}`}
+              aria-label="Girar roleta"
+              aria-disabled={isSpinning || !canSpin}
+              onClick={startSpin}
+            >
+              <img src={logo} alt="" draggable={false} />
+            </button>
+          }
         />
-      )}
-      <div className="wheel-stage">
-        <div className="side-indicator" onClick={() => triggerSpin()}></div>
+      </main>
 
-        <div className="wheel-wrapper">
-          <div className="center-logo-overlay" onClick={() => triggerSpin()}>
-            <img src={IBoiaHouse} alt="Logo casa da boia" />
-          </div>
+      <ResultDialog
+        winner={winner}
+        celebrate={true}
+        onClose={() => setWinner(null)}
+        onSpinAgain={() => {
+          setWinner(null);
+          requestAnimationFrame(startSpin);
+        }}
+        onRemove={(name) => {
+          removeParticipant(name);
+          setWinner(null);
+        }}
+      />
 
-          <SpinWheel
-            ref={wheelRef}
-            sectors={dataWheel}
-            size={800}
-            onSpinEnd={() => setParty(true)}
-            labelFontSize={24}
-            spinButtonText=""
-            enableSound={false}
-            spinButtonStyles={{ display: "none" }}
-            customModalContent={(winner, onClose) => (
-              <Modal
-                label={winner.label}
-                onClose={() => {
-                  setParty(false);
-                  onClose();
-                }}
-                onRemoved={removePersonByLabel}
-              />
-            )}
-          />
-          <audio ref={audioRef} src={Aud} />
-        </div>
-      </div>
+      <SettingsDialog
+        open={settingsOpen}
+        participants={participants}
+        onClose={() => setSettingsOpen(false)}
+        onSave={(names) => {
+          setParticipants(names);
+          setSettingsOpen(false);
+        }}
+      />
     </div>
   );
 };
+
+const App = () => (
+  <RaffleProvider>
+    <RafflePage />
+  </RaffleProvider>
+);
 
 export default App;
