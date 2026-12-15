@@ -1,5 +1,6 @@
 /** Lista inicial usada no primeiro acesso e em "Restaurar lista inicial". */
 export const defaultParticipants: readonly string[] = [
+  "Patricia Bastos",
   "Miguel",
   "Adriana Rosa",
   "Wigor",
@@ -7,6 +8,7 @@ export const defaultParticipants: readonly string[] = [
   "Fernando",
   "Patricia Queiroz",
   "Dallas",
+  "Monique",
   "Leonardo",
   "Jhoni",
   "Rosana",

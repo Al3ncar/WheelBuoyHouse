@@ -1,4 +1,3 @@
-import logo from "../assets/logo_casa.jpg";
 import { Icon } from "./ui/Icon";
 
 type Props = {
@@ -15,10 +14,6 @@ export const Header = ({
   settingsDisabled,
 }: Props) => (
   <header className="header">
-    <div className="header__brand">
-      <img src={logo} alt="" width={36} height={36} />
-      <h1>Roleta Casa da Boia</h1>
-    </div>
     <div className="header__actions">
       <button
         type="button"

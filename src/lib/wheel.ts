@@ -14,18 +14,45 @@ const POINTER_ANGLE = -Math.PI / 2;
 type Tone = { bg: string; fg: string };
 
 const TONES: readonly Tone[] = [
-  { bg: "#573528", fg: "#FFFFFF" },
-  { bg: "#EBD3B6", fg: "#2B1D16" },
-  { bg: "#9E714C", fg: "#FFFFFF" },
-  { bg: "#F6EBDD", fg: "#2B1D16" },
-  { bg: "#D7AC81", fg: "#2B1D16" },
+  { bg: "#184860", fg: "#FFFFFF" },
+  { bg: "#c8d5e5", fg: "#000000" },
+  { bg: "#c37452", fg: "#FFFFFF" },
+  { bg: "#F6EBDD", fg: "#000000" },
+  { bg: "#D7AC81", fg: "#000000" },
 ];
+
+// const TONES: readonly Tone[] = [
+//   { bg: "#1B3B48", fg: "#FFFFFF" }, // Azul Petróleo Escuro
+//   { bg: "#B87333", fg: "#FFFFFF" }, // Cobre
+//   { bg: "#F5F3EF", fg: "#000000" }, // Off-White
+//   { bg: "#A3A8AA", fg: "#000000" }, // Cinza Suave
+//   { bg: "#315765", fg: "#FFFFFF" }, // Azul Petróleo Suavizado
+// ];
+
+// const TONES: readonly Tone[] = [
+//   { bg: "#4A3525", fg: "#FFFFFF" },
+//   { bg: "#C87D55", fg: "#FFFFFF" },
+//   { bg: "#E6DCCF", fg: "#000000" },
+//   { bg: "#FAF8F5", fg: "#000000" },
+//   { bg: "#91694F", fg: "#FFFFFF" },
+// ];
+
+// const TONES: readonly Tone[] = [
+//   { bg: "#1B3B48", fg: "#FFFFFF" }, // Azul Petróleo
+//   { bg: "#B87333", fg: "#FFFFFF" }, // Cobre
+//   { bg: "#E6DCCF", fg: "#000000" }, // Areia
+//   { bg: "#4A3525", fg: "#FFFFFF" }, // Marrom Café
+//   { bg: "#FAF8F5", fg: "#000000" }, // Branco Quente
+//   { bg: "#A3A8AA", fg: "#000000" }, // Cinza Suave
+// ];
+
 const EXTRA_TONE: Tone = { bg: "#7A5238", fg: "#FFFFFF" };
 
 /** Cor por posição; o último setor nunca repete a cor do primeiro. */
 export const toneFor = (index: number, count: number): Tone => {
   const tone = TONES[index % TONES.length];
-  if (count > 1 && index === count - 1 && index % TONES.length === 0) return EXTRA_TONE;
+  if (count > 1 && index === count - 1 && index % TONES.length === 0)
+    return EXTRA_TONE;
   return tone;
 };
 
@@ -55,7 +82,12 @@ export const indexAtPointer = (rotation: number, count: number): number => {
  * Rotação final que deixa o setor `index` sob o ponteiro, partindo de `current`.
  * O ponto de parada fica entre 15% e 85% do setor (nunca na divisa).
  */
-export const targetRotation = (current: number, index: number, count: number, turns: number): number => {
+export const targetRotation = (
+  current: number,
+  index: number,
+  count: number,
+  turns: number,
+): number => {
   const sector = TAU / count;
   const within = 0.15 + Math.random() * 0.7;
   const wanted = mod(POINTER_ANGLE - (index + within) * sector, TAU);
